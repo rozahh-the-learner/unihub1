@@ -1,7 +1,7 @@
 """Flask application factory for UniHub."""
 from __future__ import annotations
 
-from flask import Flask
+from flask import Flask, render_template
 
 
 def create_app(config_class: str | type | None = None) -> Flask:
@@ -15,6 +15,6 @@ def create_app(config_class: str | type | None = None) -> Flask:
 
     @app.route("/")
     def index():
-        return "Welcome to UniHub"
+        return render_template("index.html")
 
     return app

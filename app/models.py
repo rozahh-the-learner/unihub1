@@ -1,0 +1,28 @@
+"""SQLAlchemy models for UniHub."""
+from __future__ import annotations
+
+from datetime import datetime
+
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from .extensions import db
+
+
+class User(db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+    full_name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default="student")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def set_password(self, raw: str) -> None:
+        self.password_hash = generate_password_hash(raw, method="pbkdf2:sha256:260000")
+
+    def check_password(self, raw: str) -> bool:
+        return check_password_hash(self.password_hash, raw)
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<User {self.email} role={self.role}>"

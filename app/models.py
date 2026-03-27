@@ -3,19 +3,27 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
 
 
-class User(db.Model):
+# --- Roles ------------------------------------------------------------------
+ROLE_STUDENT = "student"
+ROLE_ORGANIZER = "organizer"
+ROLE_ADMIN = "admin"
+ROLES = (ROLE_STUDENT, ROLE_ORGANIZER, ROLE_ADMIN)
+
+
+class User(UserMixin, db.Model):
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
-    role = db.Column(db.String(20), nullable=False, default="student")
+    role = db.Column(db.String(20), nullable=False, default=ROLE_STUDENT)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def set_password(self, raw: str) -> None:

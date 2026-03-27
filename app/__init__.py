@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask import Flask, render_template
 
-from .extensions import db
+from .extensions import csrf, db, login_manager
 
 
 def create_app(config_class: str | type | None = None) -> Flask:
@@ -20,8 +20,20 @@ def create_app(config_class: str | type | None = None) -> Flask:
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
     db.init_app(app)
+    csrf.init_app(app)
+    login_manager.init_app(app)
+    login_manager.login_view = "auth.login"
+    login_manager.login_message_category = "warning"
 
     from . import models  # noqa: F401  (registers SQLAlchemy models)
+
+    @login_manager.user_loader
+    def load_user(user_id: str):
+        return models.User.query.get(int(user_id))
+
+    from .routes.auth import auth_bp
+
+    app.register_blueprint(auth_bp, url_prefix="/auth")
 
     @app.route("/")
     def index():

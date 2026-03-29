@@ -8,8 +8,16 @@ from wtforms import (
     SelectField,
     StringField,
     SubmitField,
+    TextAreaField,
 )
-from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    EqualTo,
+    Length,
+    Optional,
+    ValidationError,
+)
 
 from .models import ROLES
 
@@ -38,3 +46,10 @@ class LoginForm(FlaskForm):
     password = PasswordField("Password", validators=[DataRequired(), Length(max=128)])
     remember = BooleanField("Keep me signed in")
     submit = SubmitField("Sign in")
+
+
+class ProfileForm(FlaskForm):
+    full_name = StringField("Full name", validators=[DataRequired(), Length(min=2, max=120)])
+    bio = TextAreaField("Bio", validators=[Optional(), Length(max=500)])
+    new_password = PasswordField("New password (optional)", validators=[Optional(), Length(min=8, max=128)])
+    submit = SubmitField("Save changes")

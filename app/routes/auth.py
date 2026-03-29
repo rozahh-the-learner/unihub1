@@ -5,7 +5,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from ..extensions import db
-from ..forms import LoginForm, RegisterForm
+from ..forms import LoginForm, ProfileForm, RegisterForm
 from ..models import User
 
 auth_bp = Blueprint("auth", __name__)
@@ -60,3 +60,18 @@ def logout():
     logout_user()
     flash("Signed out.", "info")
     return redirect(url_for("index"))
+
+
+@auth_bp.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile():
+    form = ProfileForm(obj=current_user)
+    if form.validate_on_submit():
+        current_user.full_name = form.full_name.data.strip()
+        current_user.bio = (form.bio.data or "").strip()
+        if form.new_password.data:
+            current_user.set_password(form.new_password.data)
+        db.session.commit()
+        flash("Profile updated.", "success")
+        return redirect(url_for("auth.profile"))
+    return render_template("auth/profile.html", form=form)

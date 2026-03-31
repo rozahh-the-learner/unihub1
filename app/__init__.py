@@ -32,8 +32,10 @@ def create_app(config_class: str | type | None = None) -> Flask:
         return models.User.query.get(int(user_id))
 
     from .routes.auth import auth_bp
+    from .routes.clubs import clubs_bp
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(clubs_bp, url_prefix="/clubs")
 
     @app.route("/")
     def index():

@@ -27,6 +27,8 @@ class User(UserMixin, db.Model):
     bio = db.Column(db.String(500), default="")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    clubs_owned = db.relationship("Club", backref="owner", lazy="dynamic")
+
     def set_password(self, raw: str) -> None:
         self.password_hash = generate_password_hash(raw, method="pbkdf2:sha256:260000")
 
@@ -35,3 +37,17 @@ class User(UserMixin, db.Model):
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<User {self.email} role={self.role}>"
+
+
+class Club(db.Model):
+    __tablename__ = "clubs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), unique=True, nullable=False)
+    category = db.Column(db.String(60), nullable=False)
+    description = db.Column(db.Text, nullable=False, default="")
+    owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<Club {self.name}>"

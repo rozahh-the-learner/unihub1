@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Clubs - UniHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Clubs</h3>
+</div>
+
+<div class="row g-3">
+  {% for c in clubs %}
+    <div class="col-md-4">{% include "clubs/_card.html" %}</div>
+  {% else %}
+    <div class="col-12"><div class="empty-state">No clubs yet.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -53,3 +53,23 @@ class ProfileForm(FlaskForm):
     bio = TextAreaField("Bio", validators=[Optional(), Length(max=500)])
     new_password = PasswordField("New password (optional)", validators=[Optional(), Length(min=8, max=128)])
     submit = SubmitField("Save changes")
+
+
+class ClubForm(FlaskForm):
+    name = StringField("Club name", validators=[DataRequired(), Length(min=2, max=120)])
+    category = SelectField(
+        "Category",
+        choices=[
+            ("Academic", "Academic"),
+            ("Tech", "Tech"),
+            ("Arts", "Arts"),
+            ("Sports", "Sports"),
+            ("Cultural", "Cultural"),
+            ("Volunteering", "Volunteering"),
+            ("Other", "Other"),
+        ],
+    )
+    description = TextAreaField(
+        "Description", validators=[DataRequired(), Length(min=20, max=2000)]
+    )
+    submit = SubmitField("Save club")

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ club.name }} - UniHub{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h2 class="mb-1">{{ club.name }}</h2>
+  <span class="badge bg-secondary">{{ club.category }}</span>
+  <span class="text-muted small ms-2">Owner: {{ club.owner.full_name }}</span>
+</div>
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <p class="mb-0">{{ club.description }}</p>
+  </div>
+</div>
+{% endblock %}

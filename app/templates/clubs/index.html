@@ -3,6 +3,9 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h3 class="mb-0">Clubs</h3>
+  {% if current_user.is_authenticated and current_user.role in ['organizer','admin'] %}
+    <a href="{{ url_for('clubs.create') }}" class="btn btn-primary">New club</a>
+  {% endif %}
 </div>
 
 <div class="row g-3">

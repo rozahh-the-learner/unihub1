@@ -1,10 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ club.name }} - UniHub{% endblock %}
 {% block content %}
-<div class="mb-3">
-  <h2 class="mb-1">{{ club.name }}</h2>
-  <span class="badge bg-secondary">{{ club.category }}</span>
-  <span class="text-muted small ms-2">Owner: {{ club.owner.full_name }}</span>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h2 class="mb-1">{{ club.name }}</h2>
+    <span class="badge bg-secondary">{{ club.category }}</span>
+    <span class="text-muted small ms-2">Owner: {{ club.owner.full_name }}</span>
+  </div>
+  <div>
+    {% if current_user.is_authenticated and (current_user.id == club.owner_id or current_user.role == 'admin') %}
+      <a href="{{ url_for('clubs.edit', club_id=club.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+    {% endif %}
+  </div>
 </div>
 
 <div class="card mb-4 shadow-sm">

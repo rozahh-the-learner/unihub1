@@ -13,6 +13,7 @@
     <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">UniHub</a>
     <ul class="navbar-nav me-auto ms-3 flex-row">
       <li class="nav-item me-3"><a class="nav-link" href="{{ url_for('clubs.index') }}">Clubs</a></li>
+      <li class="nav-item me-3"><a class="nav-link" href="{{ url_for('events.index') }}">Events</a></li>
     </ul>
     <ul class="navbar-nav flex-row">
       {% if current_user.is_authenticated %}

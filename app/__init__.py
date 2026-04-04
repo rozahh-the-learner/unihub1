@@ -33,9 +33,11 @@ def create_app(config_class: str | type | None = None) -> Flask:
 
     from .routes.auth import auth_bp
     from .routes.clubs import clubs_bp
+    from .routes.events import events_bp
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(clubs_bp, url_prefix="/clubs")
+    app.register_blueprint(events_bp, url_prefix="/events")
 
     @app.route("/")
     def index():

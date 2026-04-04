@@ -1,9 +1,13 @@
 """WTForms used across blueprints."""
 from __future__ import annotations
 
+from datetime import datetime
+
 from flask_wtf import FlaskForm
 from wtforms import (
     BooleanField,
+    DateTimeLocalField,
+    IntegerField,
     PasswordField,
     SelectField,
     StringField,
@@ -15,6 +19,7 @@ from wtforms.validators import (
     Email,
     EqualTo,
     Length,
+    NumberRange,
     Optional,
     ValidationError,
 )
@@ -73,3 +78,21 @@ class ClubForm(FlaskForm):
         "Description", validators=[DataRequired(), Length(min=20, max=2000)]
     )
     submit = SubmitField("Save club")
+
+
+class EventForm(FlaskForm):
+    title = StringField("Title", validators=[DataRequired(), Length(min=3, max=160)])
+    description = TextAreaField("Description", validators=[DataRequired(), Length(min=10, max=4000)])
+    location = StringField("Location", validators=[DataRequired(), Length(min=2, max=160)])
+    starts_at = DateTimeLocalField("Starts at", format="%Y-%m-%dT%H:%M", validators=[DataRequired()])
+    capacity = IntegerField("Capacity", validators=[DataRequired(), NumberRange(min=1, max=10000)])
+    status = SelectField(
+        "Status",
+        choices=[("draft", "Draft"), ("published", "Published"), ("cancelled", "Cancelled")],
+        default="draft",
+    )
+    submit = SubmitField("Save event")
+
+    def validate_starts_at(self, field):
+        if field.data and field.data < datetime.utcnow():
+            raise ValidationError("Start time must be in the future.")

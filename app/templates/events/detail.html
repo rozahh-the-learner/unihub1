@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} - UniHub{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h2 class="mb-1">{{ event.title }}
+    <span class="badge badge-status-{{ event.status }}">{{ event.status }}</span>
+  </h2>
+  <div class="text-muted">
+    {{ event.starts_at.strftime('%A, %d %b %Y, %H:%M') }} &middot;
+    {{ event.location }} &middot;
+    Hosted by <a href="{{ url_for('clubs.detail', club_id=event.club.id) }}">{{ event.club.name }}</a>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <p style="white-space: pre-wrap;">{{ event.description }}</p>
+    <div class="text-muted small">Capacity: {{ event.capacity }}</div>
+  </div>
+</div>
+{% endblock %}

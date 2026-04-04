@@ -49,5 +49,34 @@ class Club(db.Model):
     owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    events = db.relationship(
+        "Event", backref="club", lazy="dynamic", cascade="all, delete-orphan"
+    )
+
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Club {self.name}>"
+
+
+# --- Event status -----------------------------------------------------------
+EVENT_DRAFT = "draft"
+EVENT_PUBLISHED = "published"
+EVENT_CANCELLED = "cancelled"
+EVENT_STATUSES = (EVENT_DRAFT, EVENT_PUBLISHED, EVENT_CANCELLED)
+
+
+class Event(db.Model):
+    __tablename__ = "events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(160), nullable=False)
+    description = db.Column(db.Text, nullable=False, default="")
+    location = db.Column(db.String(160), nullable=False, default="")
+    starts_at = db.Column(db.DateTime, nullable=False)
+    capacity = db.Column(db.Integer, nullable=False, default=50)
+    status = db.Column(db.String(20), default=EVENT_DRAFT, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False)
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<Event {self.title} status={self.status}>"

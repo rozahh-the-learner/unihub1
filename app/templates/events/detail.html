@@ -1,14 +1,33 @@
 {% extends "base.html" %}
 {% block title %}{{ event.title }} - UniHub{% endblock %}
 {% block content %}
-<div class="mb-3">
-  <h2 class="mb-1">{{ event.title }}
-    <span class="badge badge-status-{{ event.status }}">{{ event.status }}</span>
-  </h2>
-  <div class="text-muted">
-    {{ event.starts_at.strftime('%A, %d %b %Y, %H:%M') }} &middot;
-    {{ event.location }} &middot;
-    Hosted by <a href="{{ url_for('clubs.detail', club_id=event.club.id) }}">{{ event.club.name }}</a>
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h2 class="mb-1">{{ event.title }}
+      <span class="badge badge-status-{{ event.status }}">{{ event.status }}</span>
+    </h2>
+    <div class="text-muted">
+      {{ event.starts_at.strftime('%A, %d %b %Y, %H:%M') }} &middot;
+      {{ event.location }} &middot;
+      Hosted by <a href="{{ url_for('clubs.detail', club_id=event.club.id) }}">{{ event.club.name }}</a>
+    </div>
+  </div>
+  <div>
+    {% if current_user.is_authenticated and (current_user.id == event.club.owner_id or current_user.role == 'admin') %}
+      <a href="{{ url_for('events.edit', event_id=event.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+      {% if event.status != 'published' %}
+      <form method="post" action="{{ url_for('events.publish', event_id=event.id) }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-success btn-sm">Publish</button>
+      </form>
+      {% endif %}
+      {% if event.status != 'cancelled' %}
+      <form method="post" action="{{ url_for('events.cancel', event_id=event.id) }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-danger btn-sm">Cancel event</button>
+      </form>
+      {% endif %}
+    {% endif %}
   </div>
 </div>
 

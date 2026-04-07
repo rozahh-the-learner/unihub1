@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} event - UniHub{% endblock %}
+{% block content %}
+<h3>{{ mode }} event</h3>
+<form method="post" class="card p-4 shadow-sm">
+  {{ form.csrf_token }}
+  {% if mode == 'Create' %}
+  <div class="mb-3">
+    <label class="form-label">Club</label>
+    <select name="club_id" class="form-select" required>
+      {% for c in clubs %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="mb-3">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control") }}</div>
+  <div class="mb-3">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows=5) }}</div>
+  <div class="row">
+    <div class="col-md-6 mb-3">{{ form.location.label(class="form-label") }}{{ form.location(class="form-control") }}</div>
+    <div class="col-md-3 mb-3">{{ form.starts_at.label(class="form-label") }}{{ form.starts_at(class="form-control") }}</div>
+    <div class="col-md-3 mb-3">{{ form.capacity.label(class="form-label") }}{{ form.capacity(class="form-control") }}</div>
+  </div>
+  <div class="mb-3">{{ form.status.label(class="form-label") }}{{ form.status(class="form-select") }}</div>
+  {% for field in [form.title, form.description, form.location, form.starts_at, form.capacity] %}
+    {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+  {% endfor %}
+  {{ form.submit(class="btn btn-primary") }}
+  <a href="javascript:history.back()" class="btn btn-link">Cancel</a>
+</form>
+{% endblock %}

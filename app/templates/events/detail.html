@@ -34,7 +34,33 @@
 <div class="card shadow-sm mb-4">
   <div class="card-body">
     <p style="white-space: pre-wrap;">{{ event.description }}</p>
-    <div class="text-muted small">Capacity: {{ event.capacity }}</div>
+    <hr>
+    <div class="row text-center">
+      <div class="col-md-4"><strong>{{ event.participant_count }}</strong><div class="small text-muted">registered</div></div>
+      <div class="col-md-4"><strong>{{ event.seats_left }}</strong><div class="small text-muted">seats left</div></div>
+      <div class="col-md-4"><strong>{{ event.capacity }}</strong><div class="small text-muted">capacity</div></div>
+    </div>
   </div>
 </div>
+
+{% if current_user.is_authenticated and current_user.role == 'student' %}
+  {% if event.status == 'cancelled' %}
+    <div class="alert alert-danger">This event has been cancelled.</div>
+  {% elif is_registered %}
+    <form method="post" action="{{ url_for('events.unregister', event_id=event.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger">Cancel my registration</button>
+    </form>
+    <div class="alert alert-success mt-3">You are registered. A confirmation has been recorded.</div>
+  {% elif event.is_open %}
+    <form method="post" action="{{ url_for('events.register', event_id=event.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary btn-lg">Register for this event</button>
+    </form>
+  {% else %}
+    <div class="alert alert-warning">Registration is closed (event is full, past, or unpublished).</div>
+  {% endif %}
+{% elif not current_user.is_authenticated %}
+  <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign in to register</a>
+{% endif %}
 {% endblock %}

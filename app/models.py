@@ -28,6 +28,7 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     clubs_owned = db.relationship("Club", backref="owner", lazy="dynamic")
+    registrations = db.relationship("Registration", backref="user", lazy="dynamic")
 
     def set_password(self, raw: str) -> None:
         self.password_hash = generate_password_hash(raw, method="pbkdf2:sha256:260000")
@@ -78,5 +79,39 @@ class Event(db.Model):
 
     club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False)
 
+    registrations = db.relationship(
+        "Registration", backref="event", lazy="dynamic", cascade="all, delete-orphan"
+    )
+
+    @property
+    def participant_count(self) -> int:
+        return self.registrations.filter_by(cancelled=False).count()
+
+    @property
+    def seats_left(self) -> int:
+        return max(self.capacity - self.participant_count, 0)
+
+    @property
+    def is_open(self) -> bool:
+        return (
+            self.status == EVENT_PUBLISHED
+            and self.seats_left > 0
+            and self.starts_at > datetime.utcnow()
+        )
+
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Event {self.title} status={self.status}>"
+
+
+class Registration(db.Model):
+    __tablename__ = "registrations"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=False)
+    cancelled = db.Column(db.Boolean, default=False, nullable=False)
+    registered_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "event_id", name="uq_user_event"),
+    )

@@ -13,6 +13,7 @@ from ..models import (
     Event,
     EVENT_CANCELLED,
     EVENT_PUBLISHED,
+    Registration,
     ROLE_ADMIN,
     ROLE_ORGANIZER,
 )
@@ -34,7 +35,15 @@ def index():
 @events_bp.route("/<int:event_id>")
 def detail(event_id: int):
     event = Event.query.get_or_404(event_id)
-    return render_template("events/detail.html", event=event)
+    is_registered = False
+    if current_user.is_authenticated:
+        is_registered = (
+            Registration.query.filter_by(
+                user_id=current_user.id, event_id=event.id, cancelled=False
+            ).first()
+            is not None
+        )
+    return render_template("events/detail.html", event=event, is_registered=is_registered)
 
 
 @events_bp.route("/new", methods=["GET", "POST"])
@@ -115,3 +124,40 @@ def cancel(event_id: int):
     db.session.commit()
     flash("Event cancelled.", "warning")
     return redirect(url_for("events.detail", event_id=event.id))
+
+
+@events_bp.route("/<int:event_id>/register", methods=["POST"])
+@login_required
+def register(event_id: int):
+    event = Event.query.get_or_404(event_id)
+    if not event.is_open:
+        flash("This event is not open for registration.", "warning")
+        return redirect(url_for("events.detail", event_id=event.id))
+
+    existing = Registration.query.filter_by(
+        user_id=current_user.id, event_id=event.id
+    ).first()
+    if existing:
+        if existing.cancelled:
+            existing.cancelled = False
+        else:
+            flash("You are already registered.", "info")
+            return redirect(url_for("events.detail", event_id=event.id))
+    else:
+        db.session.add(Registration(user_id=current_user.id, event_id=event.id))
+    db.session.commit()
+    flash(f"You are registered for '{event.title}'.", "success")
+    return redirect(url_for("events.detail", event_id=event.id))
+
+
+@events_bp.route("/<int:event_id>/unregister", methods=["POST"])
+@login_required
+def unregister(event_id: int):
+    reg = Registration.query.filter_by(
+        user_id=current_user.id, event_id=event_id, cancelled=False
+    ).first()
+    if reg:
+        reg.cancelled = True
+        db.session.commit()
+        flash("Registration cancelled.", "info")
+    return redirect(url_for("events.detail", event_id=event_id))

@@ -9,5 +9,8 @@
     </div>
     <div class="small mb-2">{{ e.club.name }}</div>
     <p class="small text-muted">{{ e.description[:120] }}{% if e.description|length > 120 %}…{% endif %}</p>
+    <div class="small">
+      <span class="text-success">{{ e.participant_count }}/{{ e.capacity }} registered</span>
+    </div>
   </div>
 </div>

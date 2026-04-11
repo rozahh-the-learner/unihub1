@@ -161,3 +161,17 @@ def unregister(event_id: int):
         db.session.commit()
         flash("Registration cancelled.", "info")
     return redirect(url_for("events.detail", event_id=event_id))
+
+
+@events_bp.route("/<int:event_id>/participants")
+@login_required
+def participants(event_id: int):
+    event = Event.query.get_or_404(event_id)
+    if current_user.role != ROLE_ADMIN and event.club.owner_id != current_user.id:
+        abort(403)
+    regs = (
+        event.registrations.filter_by(cancelled=False)
+        .order_by(Registration.registered_at.asc())
+        .all()
+    )
+    return render_template("events/participants.html", event=event, regs=regs)

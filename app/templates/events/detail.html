@@ -15,6 +15,7 @@
   <div>
     {% if current_user.is_authenticated and (current_user.id == event.club.owner_id or current_user.role == 'admin') %}
       <a href="{{ url_for('events.edit', event_id=event.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+      <a href="{{ url_for('events.participants', event_id=event.id) }}" class="btn btn-outline-secondary btn-sm">Participants ({{ event.participant_count }})</a>
       {% if event.status != 'published' %}
       <form method="post" action="{{ url_for('events.publish', event_id=event.id) }}" class="d-inline">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

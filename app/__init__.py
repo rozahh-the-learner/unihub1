@@ -43,6 +43,14 @@ def create_app(config_class: str | type | None = None) -> Flask:
     def index():
         return render_template("index.html")
 
+    @app.errorhandler(403)
+    def forbidden(_):
+        return render_template("errors/403.html"), 403
+
+    @app.errorhandler(404)
+    def not_found(_):
+        return render_template("errors/404.html"), 404
+
     with app.app_context():
         db.create_all()
 

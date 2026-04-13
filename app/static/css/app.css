@@ -15,3 +15,11 @@ body {
 }
 
 .hero h1 { font-weight: 700; }
+
+.empty-state {
+  border: 2px dashed #d6d9e0;
+  border-radius: 1rem;
+  padding: 2.5rem;
+  text-align: center;
+  color: #64748b;
+}

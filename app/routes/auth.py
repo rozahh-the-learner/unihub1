@@ -14,7 +14,7 @@ auth_bp = Blueprint("auth", __name__)
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        return redirect(url_for("main.dashboard"))
 
     form = RegisterForm()
     if form.validate_on_submit():
@@ -31,14 +31,14 @@ def register():
             db.session.commit()
             login_user(user)
             flash("Welcome to UniHub!", "success")
-            return redirect(url_for("index"))
+            return redirect(url_for("main.dashboard"))
     return render_template("auth/register.html", form=form)
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        return redirect(url_for("main.dashboard"))
 
     form = LoginForm()
     if form.validate_on_submit():
@@ -47,7 +47,7 @@ def login():
         if user and user.check_password(form.password.data):
             login_user(user, remember=form.remember.data)
             flash(f"Signed in as {user.full_name}.", "success")
-            next_url = request.args.get("next") or url_for("index")
+            next_url = request.args.get("next") or url_for("main.dashboard")
             return redirect(next_url)
         else:
             flash("Invalid email or password.", "danger")
@@ -59,7 +59,7 @@ def login():
 def logout():
     logout_user()
     flash("Signed out.", "info")
-    return redirect(url_for("index"))
+    return redirect(url_for("main.index"))
 
 
 @auth_bp.route("/profile", methods=["GET", "POST"])

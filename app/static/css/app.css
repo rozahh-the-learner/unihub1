@@ -16,6 +16,23 @@ body {
 
 .hero h1 { font-weight: 700; }
 
+.card-club, .card-event {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  height: 100%;
+}
+
+.card-club:hover, .card-event:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+
+.badge-status-published { background:#198754;color:#fff; }
+.badge-status-draft { background:#6c757d;color:#fff; }
+.badge-status-cancelled { background:#dc3545;color:#fff; }
+
 .empty-state {
   border: 2px dashed #d6d9e0;
   border-radius: 1rem;

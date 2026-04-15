@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - UniHub{% endblock %}
+{% block content %}
+<h2 class="mb-1">Welcome back, {{ current_user.full_name.split()[0] }}</h2>
+<p class="text-muted">Role: <span class="badge bg-secondary text-uppercase">{{ current_user.role }}</span></p>
+
+{% if current_user.role == 'organizer' %}
+<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h4 class="mb-0">My clubs</h4>
+    <a href="{{ url_for('clubs.create') }}" class="btn btn-sm btn-primary">New club</a>
+  </div>
+  <div class="row g-3">
+    {% for c in my_clubs %}
+      <div class="col-md-4">{% include "clubs/_card.html" %}</div>
+    {% else %}
+      <div class="col-12"><div class="empty-state">You haven't created any clubs yet.</div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h4 class="mb-0">My events</h4>
+    <a href="{{ url_for('events.create') }}" class="btn btn-sm btn-primary">New event</a>
+  </div>
+  {% if my_events %}
+  <div class="table-responsive">
+    <table class="table align-middle bg-white rounded">
+      <thead>
+        <tr><th>Title</th><th>Club</th><th>When</th><th>Status</th><th>Participants</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for e in my_events %}
+        <tr>
+          <td><a href="{{ url_for('events.detail', event_id=e.id) }}">{{ e.title }}</a></td>
+          <td>{{ e.club.name }}</td>
+          <td>{{ e.starts_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><span class="badge badge-status-{{ e.status }}">{{ e.status }}</span></td>
+          <td>{{ e.participant_count }} / {{ e.capacity }}</td>
+          <td>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.participants', event_id=e.id) }}">Participants</a>
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('events.edit', event_id=e.id) }}">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">No events yet.</div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="mb-4">
+  <h4>My registered events</h4>
+  {% if my_registrations %}
+  <div class="row g-3">
+    {% for r in my_registrations %}
+      <div class="col-md-4">
+        {% set e = r.event %}
+        {% include "events/_card.html" %}
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">You haven't registered for any events yet. <a href="{{ url_for('events.index') }}">Browse events</a>.</div>
+  {% endif %}
+</section>
+{% endblock %}

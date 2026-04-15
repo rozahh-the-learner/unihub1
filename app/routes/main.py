@@ -1,0 +1,48 @@
+"""Public landing and authenticated dashboard."""
+from __future__ import annotations
+
+from flask import Blueprint, render_template
+from flask_login import current_user, login_required
+
+from ..models import Club, Event, EVENT_PUBLISHED, Registration, ROLE_ORGANIZER
+
+main_bp = Blueprint("main", __name__)
+
+
+@main_bp.route("/")
+def index():
+    upcoming = (
+        Event.query.filter_by(status=EVENT_PUBLISHED)
+        .order_by(Event.starts_at.asc())
+        .limit(6)
+        .all()
+    )
+    clubs = Club.query.order_by(Club.created_at.desc()).limit(6).all()
+    return render_template("index.html", upcoming=upcoming, clubs=clubs)
+
+
+@main_bp.route("/dashboard")
+@login_required
+def dashboard():
+    my_registrations = (
+        Registration.query.filter_by(user_id=current_user.id, cancelled=False)
+        .join(Event)
+        .order_by(Event.starts_at.asc())
+        .all()
+    )
+
+    my_clubs, my_events = [], []
+    if current_user.role == ROLE_ORGANIZER:
+        my_clubs = Club.query.filter_by(owner_id=current_user.id).all()
+        my_events = (
+            Event.query.filter(Event.club_id.in_([c.id for c in my_clubs] or [-1]))
+            .order_by(Event.starts_at.asc())
+            .all()
+        )
+
+    return render_template(
+        "dashboard.html",
+        my_registrations=my_registrations,
+        my_clubs=my_clubs,
+        my_events=my_events,
+    )

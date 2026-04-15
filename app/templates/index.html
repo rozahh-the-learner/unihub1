@@ -6,7 +6,38 @@
     <div class="col-lg-7">
       <h1 class="display-5">All your campus life, in one place.</h1>
       <p class="lead mb-4">Discover clubs, RSVP to events, and never miss an announcement. UniHub is a home for student life at AITU.</p>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg me-2">Open dashboard</a>
+        <a href="{{ url_for('events.index') }}" class="btn btn-outline-light btn-lg">Browse events</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-2">Create account</a>
+        <a href="{{ url_for('events.index') }}" class="btn btn-outline-light btn-lg">Explore events</a>
+      {% endif %}
     </div>
   </div>
 </section>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Upcoming events</h3>
+  <a href="{{ url_for('events.index') }}" class="btn btn-sm btn-outline-primary">See all</a>
+</div>
+<div class="row g-3 mb-4">
+  {% for e in upcoming %}
+    <div class="col-md-4">{% include "events/_card.html" %}</div>
+  {% else %}
+    <div class="col-12"><div class="empty-state">No published events yet.</div></div>
+  {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Featured clubs</h3>
+  <a href="{{ url_for('clubs.index') }}" class="btn btn-sm btn-outline-primary">See all</a>
+</div>
+<div class="row g-3">
+  {% for c in clubs %}
+    <div class="col-md-4">{% include "clubs/_card.html" %}</div>
+  {% else %}
+    <div class="col-12"><div class="empty-state">No clubs yet.</div></div>
+  {% endfor %}
+</div>
 {% endblock %}

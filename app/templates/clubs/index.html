@@ -8,11 +8,36 @@
   {% endif %}
 </div>
 
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name or description...">
+  </div>
+  <div class="col-md-4">
+    <select name="category" class="form-select">
+      <option value="">Any category</option>
+      {% for opt in ['Academic','Tech','Arts','Sports','Cultural','Volunteering','Other'] %}
+        <option value="{{ opt }}" {% if cat == opt %}selected{% endif %}>{{ opt }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div>
+</form>
+
 <div class="row g-3">
   {% for c in clubs %}
     <div class="col-md-4">{% include "clubs/_card.html" %}</div>
   {% else %}
-    <div class="col-12"><div class="empty-state">No clubs yet.</div></div>
+    <div class="col-12"><div class="empty-state">No clubs match your filter.</div></div>
   {% endfor %}
 </div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-3">
+  <ul class="pagination">
+    {% for p in range(1, pagination.pages + 1) %}
+    <li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="?page={{ p }}&q={{ q }}&category={{ cat }}">{{ p }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
 {% endblock %}

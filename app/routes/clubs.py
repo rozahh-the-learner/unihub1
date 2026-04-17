@@ -1,11 +1,12 @@
 """Club discovery and management."""
 from __future__ import annotations
 
-from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from sqlalchemy import or_
 
 from ..extensions import db
-from ..forms import ClubForm
+from ..forms import ClubForm, SearchForm
 from ..models import Club, ROLE_ADMIN, ROLE_ORGANIZER
 from ..utils import role_required
 
@@ -14,8 +15,27 @@ clubs_bp = Blueprint("clubs", __name__)
 
 @clubs_bp.route("/")
 def index():
-    clubs = Club.query.order_by(Club.name.asc()).all()
-    return render_template("clubs/index.html", clubs=clubs)
+    form = SearchForm(request.args, meta={"csrf": False})
+    page = max(int(request.args.get("page", 1) or 1), 1)
+    q = (request.args.get("q") or "").strip()
+    cat = (request.args.get("category") or "").strip()
+
+    query = Club.query
+    if q:
+        like = f"%{q}%"
+        query = query.filter(or_(Club.name.ilike(like), Club.description.ilike(like)))
+    if cat:
+        query = query.filter(Club.category == cat)
+
+    pagination = query.order_by(Club.name.asc()).paginate(page=page, per_page=12, error_out=False)
+    return render_template(
+        "clubs/index.html",
+        pagination=pagination,
+        clubs=pagination.items,
+        form=form,
+        q=q,
+        cat=cat,
+    )
 
 
 @clubs_bp.route("/<int:club_id>")

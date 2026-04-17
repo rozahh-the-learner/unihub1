@@ -1,13 +1,14 @@
-"""Event listing, detail, create, edit, publish, cancel."""
+"""Event listing, detail, create, edit, registration."""
 from __future__ import annotations
 
 from datetime import datetime
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from sqlalchemy import or_
 
 from ..extensions import db
-from ..forms import EventForm
+from ..forms import EventForm, SearchForm
 from ..models import (
     Club,
     Event,
@@ -24,12 +25,37 @@ events_bp = Blueprint("events", __name__)
 
 @events_bp.route("/")
 def index():
-    events = (
-        Event.query.filter(Event.status == EVENT_PUBLISHED, Event.starts_at >= datetime.utcnow())
-        .order_by(Event.starts_at.asc())
-        .all()
+    form = SearchForm(request.args, meta={"csrf": False})
+    page = max(int(request.args.get("page", 1) or 1), 1)
+    q = (request.args.get("q") or "").strip()
+    cat = (request.args.get("category") or "").strip()
+    when = (request.args.get("when") or "").strip()
+
+    query = Event.query.filter(Event.status == EVENT_PUBLISHED).join(Club)
+    if q:
+        like = f"%{q}%"
+        query = query.filter(
+            or_(Event.title.ilike(like), Event.description.ilike(like), Club.name.ilike(like))
+        )
+    if cat:
+        query = query.filter(Club.category == cat)
+    if when == "upcoming" or when == "":
+        query = query.filter(Event.starts_at >= datetime.utcnow())
+    elif when == "past":
+        query = query.filter(Event.starts_at < datetime.utcnow())
+
+    pagination = query.order_by(Event.starts_at.asc()).paginate(
+        page=page, per_page=12, error_out=False
     )
-    return render_template("events/index.html", events=events)
+    return render_template(
+        "events/index.html",
+        pagination=pagination,
+        events=pagination.items,
+        form=form,
+        q=q,
+        cat=cat,
+        when=when or "upcoming",
+    )
 
 
 @events_bp.route("/<int:event_id>")

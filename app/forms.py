@@ -96,3 +96,22 @@ class EventForm(FlaskForm):
     def validate_starts_at(self, field):
         if field.data and field.data < datetime.utcnow():
             raise ValidationError("Start time must be in the future.")
+
+
+class SearchForm(FlaskForm):
+    q = StringField("Search", validators=[Optional(), Length(max=120)])
+    category = SelectField(
+        "Category",
+        choices=[
+            ("", "Any category"),
+            ("Academic", "Academic"),
+            ("Tech", "Tech"),
+            ("Arts", "Arts"),
+            ("Sports", "Sports"),
+            ("Cultural", "Cultural"),
+            ("Volunteering", "Volunteering"),
+            ("Other", "Other"),
+        ],
+        validators=[Optional()],
+    )
+    submit = SubmitField("Apply")

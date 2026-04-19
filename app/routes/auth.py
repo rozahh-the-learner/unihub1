@@ -45,10 +45,13 @@ def login():
         email = form.email.data.strip().lower()
         user = User.query.filter_by(email=email).first()
         if user and user.check_password(form.password.data):
-            login_user(user, remember=form.remember.data)
-            flash(f"Signed in as {user.full_name}.", "success")
-            next_url = request.args.get("next") or url_for("main.dashboard")
-            return redirect(next_url)
+            if not user.is_active_account:
+                flash("This account has been disabled. Contact an administrator.", "danger")
+            else:
+                login_user(user, remember=form.remember.data)
+                flash(f"Signed in as {user.full_name}.", "success")
+                next_url = request.args.get("next") or url_for("main.dashboard")
+                return redirect(next_url)
         else:
             flash("Invalid email or password.", "danger")
     return render_template("auth/login.html", form=form)

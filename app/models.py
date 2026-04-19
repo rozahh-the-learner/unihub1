@@ -21,10 +21,11 @@ class User(UserMixin, db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(120), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), nullable=False, default=ROLE_STUDENT)
     bio = db.Column(db.String(500), default="")
+    is_active_account = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     clubs_owned = db.relationship("Club", backref="owner", lazy="dynamic")
@@ -36,6 +37,13 @@ class User(UserMixin, db.Model):
     def check_password(self, raw: str) -> bool:
         return check_password_hash(self.password_hash, raw)
 
+    @property
+    def is_active(self) -> bool:  # Flask-Login override
+        return self.is_active_account
+
+    def has_role(self, *allowed: str) -> bool:
+        return self.role in allowed
+
     def __repr__(self) -> str:  # pragma: no cover
         return f"<User {self.email} role={self.role}>"
 
@@ -44,8 +52,8 @@ class Club(db.Model):
     __tablename__ = "clubs"
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(120), unique=True, nullable=False)
-    category = db.Column(db.String(60), nullable=False)
+    name = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    category = db.Column(db.String(60), nullable=False, index=True)
     description = db.Column(db.Text, nullable=False, default="")
     owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -69,15 +77,15 @@ class Event(db.Model):
     __tablename__ = "events"
 
     id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(160), nullable=False)
+    title = db.Column(db.String(160), nullable=False, index=True)
     description = db.Column(db.Text, nullable=False, default="")
     location = db.Column(db.String(160), nullable=False, default="")
-    starts_at = db.Column(db.DateTime, nullable=False)
+    starts_at = db.Column(db.DateTime, nullable=False, index=True)
     capacity = db.Column(db.Integer, nullable=False, default=50)
-    status = db.Column(db.String(20), default=EVENT_DRAFT, nullable=False)
+    status = db.Column(db.String(20), default=EVENT_DRAFT, nullable=False, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False)
+    club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False, index=True)
 
     registrations = db.relationship(
         "Registration", backref="event", lazy="dynamic", cascade="all, delete-orphan"
@@ -107,8 +115,8 @@ class Registration(db.Model):
     __tablename__ = "registrations"
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=False, index=True)
     cancelled = db.Column(db.Boolean, default=False, nullable=False)
     registered_at = db.Column(db.DateTime, default=datetime.utcnow)
 

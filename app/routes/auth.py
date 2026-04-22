@@ -42,9 +42,10 @@ def login():
 
     form = LoginForm()
     if form.validate_on_submit():
-        email = form.email.data.strip().lower()
+        email = (form.email.data or "").strip().lower()
+        password = (form.password.data or "").strip()
         user = User.query.filter_by(email=email).first()
-        if user and user.check_password(form.password.data):
+        if user and user.check_password(password):
             if not user.is_active_account:
                 flash("This account has been disabled. Contact an administrator.", "danger")
             else:
@@ -54,6 +55,15 @@ def login():
                 return redirect(next_url)
         else:
             flash("Invalid email or password.", "danger")
+    elif request.method == "POST":
+        # Form did not validate. Surface a single, plain-English message so the
+        # page never silently refreshes (the most common cause is an expired
+        # CSRF token after the tab was left open for a long time).
+        flash(
+            "Could not sign you in. Please try again — if the page was open "
+            "for a while, refresh and re-enter your credentials.",
+            "warning",
+        )
     return render_template("auth/login.html", form=form)
 
 

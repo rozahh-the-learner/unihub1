@@ -10,11 +10,13 @@
           {{ form.csrf_token }}
           <div class="mb-3">
             {{ form.email.label(class="form-label") }}
-            {{ form.email(class="form-control", autocomplete="username", autofocus=True) }}
+            {{ form.email(class="form-control" + (' is-invalid' if form.email.errors else ''), autocomplete="username", autofocus=True) }}
+            {% for err in form.email.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
           </div>
           <div class="mb-3">
             {{ form.password.label(class="form-label") }}
-            {{ form.password(class="form-control", autocomplete="current-password") }}
+            {{ form.password(class="form-control" + (' is-invalid' if form.password.errors else ''), autocomplete="current-password") }}
+            {% for err in form.password.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
           </div>
           <div class="form-check mb-3">{{ form.remember(class="form-check-input") }} {{ form.remember.label(class="form-check-label") }}</div>
           {{ form.submit(class="btn btn-primary w-100") }}

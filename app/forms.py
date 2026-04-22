@@ -47,7 +47,11 @@ class RegisterForm(FlaskForm):
 
 
 class LoginForm(FlaskForm):
-    email = StringField("Email", validators=[DataRequired(), Email(), Length(max=120)])
+    # Lenient on purpose: any non-empty identifier passes validation; the
+    # actual lookup happens against the database. This prevents a silent
+    # refresh when the browser autofills with a trailing space or when
+    # email-validator rejects a valid local TLD.
+    email = StringField("Email", validators=[DataRequired(), Length(max=120)])
     password = PasswordField("Password", validators=[DataRequired(), Length(max=128)])
     remember = BooleanField("Keep me signed in")
     submit = SubmitField("Sign in")

@@ -10,6 +10,7 @@
   <div>
     {% if current_user.is_authenticated and (current_user.id == club.owner_id or current_user.role == 'admin') %}
       <a href="{{ url_for('clubs.edit', club_id=club.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+      <a href="{{ url_for('announcements.create', club_id=club.id) }}" class="btn btn-outline-secondary btn-sm">Announcement</a>
     {% endif %}
   </div>
 </div>
@@ -18,5 +19,14 @@
   <div class="card-body">
     <p class="mb-0">{{ club.description }}</p>
   </div>
+</div>
+
+<h4>Upcoming events</h4>
+<div class="row g-3">
+  {% for e in upcoming %}
+    <div class="col-md-4">{% include "events/_card.html" %}</div>
+  {% else %}
+    <div class="col-12"><div class="empty-state">No upcoming events for this club.</div></div>
+  {% endfor %}
 </div>
 {% endblock %}

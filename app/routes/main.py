@@ -4,7 +4,7 @@ from __future__ import annotations
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
 
-from ..models import Club, Event, EVENT_PUBLISHED, Registration, ROLE_ORGANIZER
+from ..models import Announcement, Club, Event, EVENT_PUBLISHED, Registration, ROLE_ORGANIZER
 
 main_bp = Blueprint("main", __name__)
 
@@ -40,9 +40,14 @@ def dashboard():
             .all()
         )
 
+    recent_announcements = (
+        Announcement.query.order_by(Announcement.created_at.desc()).limit(5).all()
+    )
+
     return render_template(
         "dashboard.html",
         my_registrations=my_registrations,
         my_clubs=my_clubs,
         my_events=my_events,
+        recent_announcements=recent_announcements,
     )

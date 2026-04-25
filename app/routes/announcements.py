@@ -1,0 +1,60 @@
+"""Announcements posted by club organizers."""
+from __future__ import annotations
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
+
+from ..extensions import db
+from ..forms import AnnouncementForm
+from ..models import Announcement, Club, Event, ROLE_ADMIN, ROLE_ORGANIZER
+from ..utils import role_required
+
+announcements_bp = Blueprint("announcements", __name__)
+
+
+@announcements_bp.route("/")
+def index():
+    page = max(int(request.args.get("page", 1) or 1), 1)
+    pagination = (
+        Announcement.query.order_by(Announcement.created_at.desc())
+        .paginate(page=page, per_page=15, error_out=False)
+    )
+    return render_template(
+        "announcements/index.html",
+        pagination=pagination,
+        items=pagination.items,
+    )
+
+
+@announcements_bp.route("/new/<int:club_id>", methods=["GET", "POST"])
+@role_required(ROLE_ORGANIZER, ROLE_ADMIN)
+def create(club_id: int):
+    club = Club.query.get_or_404(club_id)
+    if current_user.role != ROLE_ADMIN and club.owner_id != current_user.id:
+        abort(403)
+
+    form = AnnouncementForm()
+    form.event_id.choices = [(0, "— No related event —")] + [
+        (e.id, e.title)
+        for e in club.events.order_by(Event.starts_at.desc()).all()
+    ]
+    if form.validate_on_submit():
+        eid = form.event_id.data or 0
+        ann = Announcement(
+            title=form.title.data.strip(),
+            body=form.body.data.strip(),
+            club_id=club.id,
+            event_id=eid if eid > 0 else None,
+        )
+        db.session.add(ann)
+        db.session.commit()
+        flash("Announcement published.", "success")
+        return redirect(url_for("announcements.detail", ann_id=ann.id))
+
+    return render_template("announcements/form.html", form=form, club=club)
+
+
+@announcements_bp.route("/<int:ann_id>")
+def detail(ann_id: int):
+    ann = Announcement.query.get_or_404(ann_id)
+    return render_template("announcements/detail.html", a=ann)

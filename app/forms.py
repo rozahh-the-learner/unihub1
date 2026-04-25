@@ -102,6 +102,13 @@ class EventForm(FlaskForm):
             raise ValidationError("Start time must be in the future.")
 
 
+class AnnouncementForm(FlaskForm):
+    title = StringField("Title", validators=[DataRequired(), Length(min=3, max=160)])
+    body = TextAreaField("Body", validators=[DataRequired(), Length(min=5, max=4000)])
+    event_id = SelectField("Related event (optional)", choices=[], coerce=int, validators=[Optional()])
+    submit = SubmitField("Publish announcement")
+
+
 class SearchForm(FlaskForm):
     q = StringField("Search", validators=[Optional(), Length(max=120)])
     category = SelectField(

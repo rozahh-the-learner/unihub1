@@ -61,6 +61,9 @@ class Club(db.Model):
     events = db.relationship(
         "Event", backref="club", lazy="dynamic", cascade="all, delete-orphan"
     )
+    announcements = db.relationship(
+        "Announcement", backref="club", lazy="dynamic", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Club {self.name}>"
@@ -123,3 +126,14 @@ class Registration(db.Model):
     __table_args__ = (
         db.UniqueConstraint("user_id", "event_id", name="uq_user_event"),
     )
+
+
+class Announcement(db.Model):
+    __tablename__ = "announcements"
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(160), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False, index=True)
+    event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=True, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)

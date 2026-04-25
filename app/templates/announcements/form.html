@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}New announcement - UniHub{% endblock %}
+{% block content %}
+<h3>New announcement for {{ club.name }}</h3>
+<form method="post" class="card p-4 shadow-sm">
+  {{ form.csrf_token }}
+  <div class="mb-3">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control") }}</div>
+  <div class="mb-3">{{ form.body.label(class="form-label") }}{{ form.body(class="form-control", rows=6) }}</div>
+  <div class="mb-3">{{ form.event_id.label(class="form-label") }}{{ form.event_id(class="form-select") }}</div>
+  {{ form.submit(class="btn btn-primary") }}
+  <a href="{{ url_for('clubs.detail', club_id=club.id) }}" class="btn btn-link">Cancel</a>
+</form>
+{% endblock %}

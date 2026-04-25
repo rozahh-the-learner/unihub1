@@ -7,7 +7,7 @@ from sqlalchemy import or_
 
 from ..extensions import db
 from ..forms import ClubForm, SearchForm
-from ..models import Club, ROLE_ADMIN, ROLE_ORGANIZER
+from ..models import Club, Event, EVENT_PUBLISHED, ROLE_ADMIN, ROLE_ORGANIZER
 from ..utils import role_required
 
 clubs_bp = Blueprint("clubs", __name__)
@@ -41,7 +41,12 @@ def index():
 @clubs_bp.route("/<int:club_id>")
 def detail(club_id: int):
     club = Club.query.get_or_404(club_id)
-    return render_template("clubs/detail.html", club=club)
+    upcoming = (
+        club.events.filter_by(status=EVENT_PUBLISHED)
+        .order_by(Event.starts_at.asc())
+        .all()
+    )
+    return render_template("clubs/detail.html", club=club, upcoming=upcoming)
 
 
 @clubs_bp.route("/new", methods=["GET", "POST"])

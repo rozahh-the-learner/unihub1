@@ -1,10 +1,19 @@
-"""Public landing and authenticated dashboard."""
+"""Public landing, dashboard, and notifications."""
 from __future__ import annotations
 
-from flask import Blueprint, render_template
+from flask import Blueprint, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
-from ..models import Announcement, Club, Event, EVENT_PUBLISHED, Registration, ROLE_ORGANIZER
+from ..extensions import db
+from ..models import (
+    Announcement,
+    Club,
+    Event,
+    EVENT_PUBLISHED,
+    Notification,
+    Registration,
+    ROLE_ORGANIZER,
+)
 
 main_bp = Blueprint("main", __name__)
 
@@ -51,3 +60,27 @@ def dashboard():
         my_events=my_events,
         recent_announcements=recent_announcements,
     )
+
+
+@main_bp.route("/notifications")
+@login_required
+def notifications():
+    items = (
+        Notification.query.filter_by(user_id=current_user.id)
+        .order_by(Notification.created_at.desc())
+        .limit(50)
+        .all()
+    )
+    Notification.query.filter_by(user_id=current_user.id, is_read=False).update(
+        {"is_read": True}
+    )
+    db.session.commit()
+    return render_template("notifications.html", items=items)
+
+
+@main_bp.route("/notifications/clear", methods=["POST"])
+@login_required
+def notifications_clear():
+    Notification.query.filter_by(user_id=current_user.id).delete()
+    db.session.commit()
+    return redirect(url_for("main.notifications"))

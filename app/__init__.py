@@ -51,6 +51,17 @@ def create_app(config_class: str | type | None = None) -> Flask:
     def not_found(_):
         return render_template("errors/404.html"), 404
 
+    @app.context_processor
+    def inject_globals():
+        from flask_login import current_user
+
+        unread = 0
+        if current_user.is_authenticated:
+            unread = models.Notification.query.filter_by(
+                user_id=current_user.id, is_read=False
+            ).count()
+        return {"unread_notifications": unread, "app_name": "UniHub"}
+
     with app.app_context():
         db.create_all()
 

@@ -1,10 +1,14 @@
-"""Shared helpers: role decorator for RBAC."""
+"""Shared helpers: role decorator and notification fan-out."""
 from __future__ import annotations
 
 from functools import wraps
+from typing import Iterable
 
 from flask import abort
 from flask_login import current_user
+
+from .extensions import db
+from .models import Notification
 
 
 def role_required(*roles: str):
@@ -22,3 +26,14 @@ def role_required(*roles: str):
         return wrapped
 
     return decorator
+
+
+def notify_users(user_ids: Iterable[int], message: str, link: str | None = None) -> None:
+    """Fan out an in-app notification. Idempotent and cheap (one row each)."""
+    rows = [
+        Notification(user_id=uid, message=message[:280], link=link) for uid in set(user_ids)
+    ]
+    if not rows:
+        return
+    db.session.bulk_save_objects(rows)
+    db.session.commit()

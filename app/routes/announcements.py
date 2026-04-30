@@ -7,7 +7,7 @@ from flask_login import current_user
 from ..extensions import db
 from ..forms import AnnouncementForm
 from ..models import Announcement, Club, Event, ROLE_ADMIN, ROLE_ORGANIZER
-from ..utils import role_required
+from ..utils import notify_users, role_required
 
 announcements_bp = Blueprint("announcements", __name__)
 
@@ -48,6 +48,19 @@ def create(club_id: int):
         )
         db.session.add(ann)
         db.session.commit()
+
+        # Notify everyone registered to any of the club's events.
+        recipients = {
+            r.user_id
+            for e in club.events
+            for r in e.registrations.filter_by(cancelled=False)
+        }
+        if recipients:
+            notify_users(
+                recipients,
+                f"New announcement from {club.name}: {ann.title}",
+                link=url_for("announcements.detail", ann_id=ann.id),
+            )
         flash("Announcement published.", "success")
         return redirect(url_for("announcements.detail", ann_id=ann.id))
 

@@ -18,7 +18,7 @@ from ..models import (
     ROLE_ADMIN,
     ROLE_ORGANIZER,
 )
-from ..utils import role_required
+from ..utils import notify_users, role_required
 
 events_bp = Blueprint("events", __name__)
 
@@ -115,6 +115,7 @@ def edit(event_id: int):
 
     form = EventForm(obj=event)
     if form.validate_on_submit():
+        prev_status = event.status
         event.title = form.title.data.strip()
         event.description = form.description.data.strip()
         event.location = form.location.data.strip()
@@ -122,6 +123,16 @@ def edit(event_id: int):
         event.capacity = form.capacity.data
         event.status = form.status.data
         db.session.commit()
+
+        # Notify registered students of event changes.
+        attendees = [r.user_id for r in event.registrations.filter_by(cancelled=False)]
+        if attendees:
+            if prev_status != event.status and event.status == EVENT_CANCELLED:
+                msg = f"Event '{event.title}' was cancelled by the organizer."
+            else:
+                msg = f"Event '{event.title}' was updated. Check the new details."
+            notify_users(attendees, msg, link=url_for("events.detail", event_id=event.id))
+
         flash("Event updated.", "success")
         return redirect(url_for("events.detail", event_id=event.id))
 
@@ -148,6 +159,13 @@ def cancel(event_id: int):
         abort(403)
     event.status = EVENT_CANCELLED
     db.session.commit()
+    attendees = [r.user_id for r in event.registrations.filter_by(cancelled=False)]
+    if attendees:
+        notify_users(
+            attendees,
+            f"Event '{event.title}' was cancelled.",
+            link=url_for("events.detail", event_id=event.id),
+        )
     flash("Event cancelled.", "warning")
     return redirect(url_for("events.detail", event_id=event.id))
 

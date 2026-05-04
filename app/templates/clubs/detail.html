@@ -8,9 +8,13 @@
     <span class="text-muted small ms-2">Owner: {{ club.owner.full_name }}</span>
   </div>
   <div>
-    {% if current_user.is_authenticated and (current_user.id == club.owner_id or current_user.role == 'admin') %}
-      <a href="{{ url_for('clubs.edit', club_id=club.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
-      <a href="{{ url_for('announcements.create', club_id=club.id) }}" class="btn btn-outline-secondary btn-sm">Announcement</a>
+    {% if current_user.is_authenticated %}
+      {% if current_user.id == club.owner_id or current_user.role == 'admin' %}
+        <a href="{{ url_for('clubs.edit', club_id=club.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+        <a href="{{ url_for('announcements.create', club_id=club.id) }}" class="btn btn-outline-secondary btn-sm">Announcement</a>
+      {% else %}
+        <a href="{{ url_for('clubs.report', club_id=club.id) }}" class="btn btn-outline-warning btn-sm">Report</a>
+      {% endif %}
     {% endif %}
   </div>
 </div>

@@ -6,8 +6,8 @@ from flask_login import current_user, login_required
 from sqlalchemy import or_
 
 from ..extensions import db
-from ..forms import ClubForm, SearchForm
-from ..models import Club, Event, EVENT_PUBLISHED, ROLE_ADMIN, ROLE_ORGANIZER
+from ..forms import ClubForm, ReportForm, SearchForm
+from ..models import Club, Event, EVENT_PUBLISHED, Report, ROLE_ADMIN, ROLE_ORGANIZER
 from ..utils import role_required
 
 clubs_bp = Blueprint("clubs", __name__)
@@ -85,3 +85,23 @@ def edit(club_id: int):
         flash("Club updated.", "success")
         return redirect(url_for("clubs.detail", club_id=club.id))
     return render_template("clubs/form.html", form=form, mode="Edit", club=club)
+
+
+@clubs_bp.route("/<int:club_id>/report", methods=["GET", "POST"])
+@login_required
+def report(club_id: int):
+    club = Club.query.get_or_404(club_id)
+    form = ReportForm()
+    if form.validate_on_submit():
+        db.session.add(
+            Report(
+                reporter_id=current_user.id,
+                target_type="club",
+                target_id=club.id,
+                reason=form.reason.data.strip(),
+            )
+        )
+        db.session.commit()
+        flash("Report submitted to administrators.", "info")
+        return redirect(url_for("clubs.detail", club_id=club.id))
+    return render_template("report.html", form=form, target=f"club: {club.name}")

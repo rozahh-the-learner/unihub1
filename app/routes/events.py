@@ -8,13 +8,14 @@ from flask_login import current_user, login_required
 from sqlalchemy import or_
 
 from ..extensions import db
-from ..forms import EventForm, SearchForm
+from ..forms import EventForm, ReportForm, SearchForm
 from ..models import (
     Club,
     Event,
     EVENT_CANCELLED,
     EVENT_PUBLISHED,
     Registration,
+    Report,
     ROLE_ADMIN,
     ROLE_ORGANIZER,
 )
@@ -219,3 +220,23 @@ def participants(event_id: int):
         .all()
     )
     return render_template("events/participants.html", event=event, regs=regs)
+
+
+@events_bp.route("/<int:event_id>/report", methods=["GET", "POST"])
+@login_required
+def report(event_id: int):
+    event = Event.query.get_or_404(event_id)
+    form = ReportForm()
+    if form.validate_on_submit():
+        db.session.add(
+            Report(
+                reporter_id=current_user.id,
+                target_type="event",
+                target_id=event.id,
+                reason=form.reason.data.strip(),
+            )
+        )
+        db.session.commit()
+        flash("Report submitted to administrators.", "info")
+        return redirect(url_for("events.detail", event_id=event.id))
+    return render_template("report.html", form=form, target=f"event: {event.title}")

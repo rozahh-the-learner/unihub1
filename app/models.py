@@ -149,3 +149,25 @@ class Notification(db.Model):
     link = db.Column(db.String(255), nullable=True)
     is_read = db.Column(db.Boolean, default=False, nullable=False, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+
+# --- Moderation -------------------------------------------------------------
+REPORT_OPEN = "open"
+REPORT_RESOLVED = "resolved"
+REPORT_DISMISSED = "dismissed"
+
+
+class Report(db.Model):
+    """User-submitted moderation report."""
+
+    __tablename__ = "reports"
+
+    id = db.Column(db.Integer, primary_key=True)
+    reporter_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    target_type = db.Column(db.String(20), nullable=False)  # 'club' | 'event' | 'announcement'
+    target_id = db.Column(db.Integer, nullable=False)
+    reason = db.Column(db.String(500), nullable=False)
+    status = db.Column(db.String(20), default=REPORT_OPEN, nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    reporter = db.relationship("User", foreign_keys=[reporter_id])

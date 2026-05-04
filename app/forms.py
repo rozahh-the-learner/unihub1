@@ -109,6 +109,11 @@ class AnnouncementForm(FlaskForm):
     submit = SubmitField("Publish announcement")
 
 
+class ReportForm(FlaskForm):
+    reason = TextAreaField("Why are you reporting this?", validators=[DataRequired(), Length(min=10, max=500)])
+    submit = SubmitField("Submit report")
+
+
 class SearchForm(FlaskForm):
     q = StringField("Search", validators=[Optional(), Length(max=120)])
     category = SelectField(

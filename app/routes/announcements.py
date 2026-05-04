@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
-from flask_login import current_user
+from flask_login import current_user, login_required
 
 from ..extensions import db
-from ..forms import AnnouncementForm
-from ..models import Announcement, Club, Event, ROLE_ADMIN, ROLE_ORGANIZER
+from ..forms import AnnouncementForm, ReportForm
+from ..models import Announcement, Club, Event, Report, ROLE_ADMIN, ROLE_ORGANIZER
 from ..utils import notify_users, role_required
 
 announcements_bp = Blueprint("announcements", __name__)
@@ -71,3 +71,23 @@ def create(club_id: int):
 def detail(ann_id: int):
     ann = Announcement.query.get_or_404(ann_id)
     return render_template("announcements/detail.html", a=ann)
+
+
+@announcements_bp.route("/<int:ann_id>/report", methods=["GET", "POST"])
+@login_required
+def report(ann_id: int):
+    ann = Announcement.query.get_or_404(ann_id)
+    form = ReportForm()
+    if form.validate_on_submit():
+        db.session.add(
+            Report(
+                reporter_id=current_user.id,
+                target_type="announcement",
+                target_id=ann.id,
+                reason=form.reason.data.strip(),
+            )
+        )
+        db.session.commit()
+        flash("Report submitted.", "info")
+        return redirect(url_for("announcements.detail", ann_id=ann.id))
+    return render_template("report.html", form=form, target=f"announcement: {ann.title}")

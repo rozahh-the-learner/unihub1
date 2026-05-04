@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Report content - UniHub{% endblock %}
+{% block content %}
+<h3>Report {{ target }}</h3>
+<p class="text-muted">Reports go to administrators for review and may result in content removal.</p>
+<form method="post" class="mt-3">
+  {{ form.csrf_token }}
+  <div class="mb-3">{{ form.reason.label(class="form-label") }}{{ form.reason(class="form-control", rows=4) }}</div>
+  {{ form.submit(class="btn btn-warning") }}
+  <a href="javascript:history.back()" class="btn btn-link">Cancel</a>
+</form>
+{% endblock %}

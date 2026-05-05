@@ -32,7 +32,7 @@ def index():
     cat = (request.args.get("category") or "").strip()
     when = (request.args.get("when") or "").strip()
 
-    query = Event.query.filter(Event.status == EVENT_PUBLISHED).join(Club)
+    query = Event.query.filter(Event.is_removed == False, Event.status == EVENT_PUBLISHED).join(Club)  # noqa: E712
     if q:
         like = f"%{q}%"
         query = query.filter(
@@ -62,6 +62,8 @@ def index():
 @events_bp.route("/<int:event_id>")
 def detail(event_id: int):
     event = Event.query.get_or_404(event_id)
+    if event.is_removed and (not current_user.is_authenticated or current_user.role != ROLE_ADMIN):
+        abort(404)
     is_registered = False
     if current_user.is_authenticated:
         is_registered = (

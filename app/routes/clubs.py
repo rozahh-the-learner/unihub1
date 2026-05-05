@@ -20,7 +20,7 @@ def index():
     q = (request.args.get("q") or "").strip()
     cat = (request.args.get("category") or "").strip()
 
-    query = Club.query
+    query = Club.query.filter_by(is_removed=False)
     if q:
         like = f"%{q}%"
         query = query.filter(or_(Club.name.ilike(like), Club.description.ilike(like)))
@@ -41,8 +41,10 @@ def index():
 @clubs_bp.route("/<int:club_id>")
 def detail(club_id: int):
     club = Club.query.get_or_404(club_id)
+    if club.is_removed and (not current_user.is_authenticated or current_user.role != ROLE_ADMIN):
+        abort(404)
     upcoming = (
-        club.events.filter_by(status=EVENT_PUBLISHED)
+        club.events.filter_by(status=EVENT_PUBLISHED, is_removed=False)
         .order_by(Event.starts_at.asc())
         .all()
     )

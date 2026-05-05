@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Admin - UniHub{% endblock %}
+{% block content %}
+<h3 class="mb-3">Administrator dashboard</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="kpi"><div class="value">{{ open_reports }}</div><div class="label">Open reports</div></div></div>
+  <div class="col-md-3"><div class="kpi"><div class="value">{{ user_count }}</div><div class="label">Users</div></div></div>
+  <div class="col-md-3"><div class="kpi"><div class="value">{{ club_count }}</div><div class="label">Active clubs</div></div></div>
+  <div class="col-md-3"><div class="kpi"><div class="value">{{ event_count }}</div><div class="label">Active events</div></div></div>
+</div>
+<div class="d-flex gap-2">
+  <a class="btn btn-primary" href="{{ url_for('admin.reports') }}">Review reports</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('admin.users') }}">Manage users</a>
+</div>
+{% endblock %}

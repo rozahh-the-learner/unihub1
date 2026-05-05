@@ -16,7 +16,8 @@ announcements_bp = Blueprint("announcements", __name__)
 def index():
     page = max(int(request.args.get("page", 1) or 1), 1)
     pagination = (
-        Announcement.query.order_by(Announcement.created_at.desc())
+        Announcement.query.filter_by(is_removed=False)
+        .order_by(Announcement.created_at.desc())
         .paginate(page=page, per_page=15, error_out=False)
     )
     return render_template(
@@ -36,7 +37,7 @@ def create(club_id: int):
     form = AnnouncementForm()
     form.event_id.choices = [(0, "— No related event —")] + [
         (e.id, e.title)
-        for e in club.events.order_by(Event.starts_at.desc()).all()
+        for e in club.events.filter_by(is_removed=False).order_by(Event.starts_at.desc()).all()
     ]
     if form.validate_on_submit():
         eid = form.event_id.data or 0
@@ -52,7 +53,7 @@ def create(club_id: int):
         # Notify everyone registered to any of the club's events.
         recipients = {
             r.user_id
-            for e in club.events
+            for e in club.events.filter_by(is_removed=False)
             for r in e.registrations.filter_by(cancelled=False)
         }
         if recipients:
@@ -70,6 +71,8 @@ def create(club_id: int):
 @announcements_bp.route("/<int:ann_id>")
 def detail(ann_id: int):
     ann = Announcement.query.get_or_404(ann_id)
+    if ann.is_removed and (not current_user.is_authenticated or current_user.role != ROLE_ADMIN):
+        abort(404)
     return render_template("announcements/detail.html", a=ann)
 
 

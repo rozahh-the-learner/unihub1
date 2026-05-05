@@ -57,6 +57,7 @@ class Club(db.Model):
     category = db.Column(db.String(60), nullable=False, index=True)
     description = db.Column(db.Text, nullable=False, default="")
     owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    is_removed = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     events = db.relationship(
@@ -87,6 +88,7 @@ class Event(db.Model):
     starts_at = db.Column(db.DateTime, nullable=False, index=True)
     capacity = db.Column(db.Integer, nullable=False, default=50)
     status = db.Column(db.String(20), default=EVENT_DRAFT, nullable=False, index=True)
+    is_removed = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False, index=True)
@@ -107,6 +109,7 @@ class Event(db.Model):
     def is_open(self) -> bool:
         return (
             self.status == EVENT_PUBLISHED
+            and not self.is_removed
             and self.seats_left > 0
             and self.starts_at > datetime.utcnow()
         )
@@ -137,6 +140,7 @@ class Announcement(db.Model):
     body = db.Column(db.Text, nullable=False)
     club_id = db.Column(db.Integer, db.ForeignKey("clubs.id"), nullable=False, index=True)
     event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=True, index=True)
+    is_removed = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
 

@@ -5,6 +5,7 @@
   <div>
     <h2 class="mb-1">{{ event.title }}
       <span class="badge badge-status-{{ event.status }}">{{ event.status }}</span>
+      {% if event.is_removed %}<span class="badge bg-danger">removed</span>{% endif %}
     </h2>
     <div class="text-muted">
       {{ event.starts_at.strftime('%A, %d %b %Y, %H:%M') }} &middot;

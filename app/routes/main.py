@@ -12,6 +12,7 @@ from ..models import (
     EVENT_PUBLISHED,
     Notification,
     Registration,
+    ROLE_ADMIN,
     ROLE_ORGANIZER,
 )
 
@@ -21,36 +22,51 @@ main_bp = Blueprint("main", __name__)
 @main_bp.route("/")
 def index():
     upcoming = (
-        Event.query.filter_by(status=EVENT_PUBLISHED)
+        Event.query.filter_by(status=EVENT_PUBLISHED, is_removed=False)
         .order_by(Event.starts_at.asc())
         .limit(6)
         .all()
     )
-    clubs = Club.query.order_by(Club.created_at.desc()).limit(6).all()
+    clubs = (
+        Club.query.filter_by(is_removed=False)
+        .order_by(Club.created_at.desc())
+        .limit(6)
+        .all()
+    )
     return render_template("index.html", upcoming=upcoming, clubs=clubs)
 
 
 @main_bp.route("/dashboard")
 @login_required
 def dashboard():
+    if current_user.role == ROLE_ADMIN:
+        return redirect(url_for("admin.dashboard"))
+
     my_registrations = (
         Registration.query.filter_by(user_id=current_user.id, cancelled=False)
         .join(Event)
+        .filter(Event.is_removed == False)  # noqa: E712
         .order_by(Event.starts_at.asc())
         .all()
     )
 
     my_clubs, my_events = [], []
     if current_user.role == ROLE_ORGANIZER:
-        my_clubs = Club.query.filter_by(owner_id=current_user.id).all()
+        my_clubs = Club.query.filter_by(owner_id=current_user.id, is_removed=False).all()
         my_events = (
-            Event.query.filter(Event.club_id.in_([c.id for c in my_clubs] or [-1]))
+            Event.query.filter(
+                Event.club_id.in_([c.id for c in my_clubs] or [-1]),
+                Event.is_removed == False,  # noqa: E712
+            )
             .order_by(Event.starts_at.asc())
             .all()
         )
 
     recent_announcements = (
-        Announcement.query.order_by(Announcement.created_at.desc()).limit(5).all()
+        Announcement.query.filter_by(is_removed=False)
+        .order_by(Announcement.created_at.desc())
+        .limit(5)
+        .all()
     )
 
     return render_template(

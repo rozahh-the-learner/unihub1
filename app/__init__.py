@@ -36,12 +36,14 @@ def create_app(config_class: str | type | None = None) -> Flask:
     from .routes.clubs import clubs_bp
     from .routes.events import events_bp
     from .routes.announcements import announcements_bp
+    from .routes.admin import admin_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(clubs_bp, url_prefix="/clubs")
     app.register_blueprint(events_bp, url_prefix="/events")
     app.register_blueprint(announcements_bp, url_prefix="/announcements")
+    app.register_blueprint(admin_bp, url_prefix="/admin")
 
     @app.errorhandler(403)
     def forbidden(_):

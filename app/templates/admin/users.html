@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Users - Admin - UniHub{% endblock %}
+{% block content %}
+<h3>Users</h3>
+<div class="card shadow-sm">
+<table class="table align-middle mb-0">
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Joined</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.full_name }}</td>
+      <td>{{ u.email }}</td>
+      <td><span class="badge bg-secondary text-uppercase">{{ u.role }}</span></td>
+      <td>
+        {% if u.is_active_account %}<span class="badge bg-success">active</span>{% else %}<span class="badge bg-danger">disabled</span>{% endif %}
+      </td>
+      <td>{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+      <td>
+        {% if u.role != 'admin' %}
+        <form method="post" action="{{ url_for('admin.users_toggle', user_id=u.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-secondary">{% if u.is_active_account %}Disable{% else %}Enable{% endif %}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

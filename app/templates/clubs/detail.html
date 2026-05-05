@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-start mb-3">
   <div>
-    <h2 class="mb-1">{{ club.name }}</h2>
+    <h2 class="mb-1">{{ club.name }} {% if club.is_removed %}<span class="badge bg-danger">removed</span>{% endif %}</h2>
     <span class="badge bg-secondary">{{ club.category }}</span>
     <span class="text-muted small ms-2">Owner: {{ club.owner.full_name }}</span>
   </div>
@@ -14,6 +14,12 @@
         <a href="{{ url_for('announcements.create', club_id=club.id) }}" class="btn btn-outline-secondary btn-sm">Announcement</a>
       {% else %}
         <a href="{{ url_for('clubs.report', club_id=club.id) }}" class="btn btn-outline-warning btn-sm">Report</a>
+      {% endif %}
+      {% if current_user.role == 'admin' %}
+        <form method="post" action="{{ url_for('admin.content_remove', kind='club', item_id=club.id) }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm">Remove</button>
+        </form>
       {% endif %}
     {% endif %}
   </div>

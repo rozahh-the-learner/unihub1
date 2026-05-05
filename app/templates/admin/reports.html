@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Reports - Admin - UniHub{% endblock %}
+{% block content %}
+<h3>Moderation reports</h3>
+<div class="btn-group mb-3">
+  <a href="?status=open" class="btn btn-outline-warning {% if status == 'open' %}active{% endif %}">Open</a>
+  <a href="?status=resolved" class="btn btn-outline-success {% if status == 'resolved' %}active{% endif %}">Resolved</a>
+  <a href="?status=dismissed" class="btn btn-outline-secondary {% if status == 'dismissed' %}active{% endif %}">Dismissed</a>
+</div>
+
+<div class="card shadow-sm">
+<table class="table align-middle mb-0">
+  <thead><tr><th>When</th><th>Type</th><th>Target</th><th>Reason</th><th>Reporter</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for it in items %}
+    {% set r = it.r %}
+    {% set tg = it.target %}
+    <tr>
+      <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td><span class="badge bg-secondary">{{ r.target_type }}</span></td>
+      <td>
+        {% if tg %}
+          {% if r.target_type == 'club' %}<a href="{{ url_for('clubs.detail', club_id=tg.id) }}">{{ tg.name }}</a>
+          {% elif r.target_type == 'event' %}<a href="{{ url_for('events.detail', event_id=tg.id) }}">{{ tg.title }}</a>
+          {% elif r.target_type == 'announcement' %}<a href="{{ url_for('announcements.detail', ann_id=tg.id) }}">{{ tg.title }}</a>
+          {% endif %}
+          {% if tg.is_removed %}<span class="badge bg-danger">removed</span>{% endif %}
+        {% else %}<em>(missing)</em>{% endif %}
+      </td>
+      <td><div style="max-width: 320px;">{{ r.reason }}</div></td>
+      <td>{{ r.reporter.email }}</td>
+      <td>
+        {% if r.status == 'open' %}
+        <form method="post" action="{{ url_for('admin.reports_action', report_id=r.id, action='remove') }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-danger">Remove</button>
+        </form>
+        <form method="post" action="{{ url_for('admin.reports_action', report_id=r.id, action='dismiss') }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-secondary">Dismiss</button>
+        </form>
+        <form method="post" action="{{ url_for('admin.reports_action', report_id=r.id, action='resolve') }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success">Resolve</button>
+        </form>
+        {% else %}<span class="text-muted">{{ r.status }}</span>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center text-muted py-4">No reports.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

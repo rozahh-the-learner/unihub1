@@ -1,11 +1,16 @@
-"""Flask application factory for UniHub."""
+"""Flask application factory for UniHub.
+
+The app factory pattern keeps configuration explicit, supports testing, and
+satisfies NFR6 (modular, documented, maintainable codebase).
+"""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from flask import Flask, render_template
 
-from .extensions import csrf, db, login_manager
+from .extensions import db, login_manager, csrf
 
 
 def create_app(config_class: str | type | None = None) -> Flask:
@@ -24,6 +29,10 @@ def create_app(config_class: str | type | None = None) -> Flask:
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
     login_manager.login_message_category = "warning"
+    # 'basic' (the default) is the safest option for a local demo: it keeps the
+    # session valid even if the User-Agent or the local IP changes between the
+    # POST that signs the user in and the redirect that loads the dashboard.
+    login_manager.session_protection = "basic"
 
     from . import models  # noqa: F401  (registers SQLAlchemy models)
 

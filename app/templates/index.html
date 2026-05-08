@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}UniHub - Clubs and events for AITU students{% endblock %}
+{% block title %}{{ app_name }} - Clubs and events for AITU students{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="row align-items-center">
     <div class="col-lg-7">
       <h1 class="display-5">All your campus life, in one place.</h1>
-      <p class="lead mb-4">Discover clubs, RSVP to events, and never miss an announcement. UniHub is a home for student life at AITU.</p>
+      <p class="lead mb-4">Discover clubs, RSVP to events, and never miss an announcement. UniHub replaces the scatter of Telegram, Instagram and posters with a single home for student life.</p>
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg me-2">Open dashboard</a>
         <a href="{{ url_for('events.index') }}" class="btn btn-outline-light btn-lg">Browse events</a>
@@ -23,7 +23,9 @@
 </div>
 <div class="row g-3 mb-4">
   {% for e in upcoming %}
-    <div class="col-md-4">{% include "events/_card.html" %}</div>
+    <div class="col-md-4">
+      {% include "events/_card.html" %}
+    </div>
   {% else %}
     <div class="col-12"><div class="empty-state">No published events yet.</div></div>
   {% endfor %}
@@ -35,7 +37,9 @@
 </div>
 <div class="row g-3">
   {% for c in clubs %}
-    <div class="col-md-4">{% include "clubs/_card.html" %}</div>
+    <div class="col-md-4">
+      {% include "clubs/_card.html" %}
+    </div>
   {% else %}
     <div class="col-12"><div class="empty-state">No clubs yet.</div></div>
   {% endfor %}

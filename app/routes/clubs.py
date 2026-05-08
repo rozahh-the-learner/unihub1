@@ -1,4 +1,4 @@
-"""Club discovery and management."""
+"""Club discovery and management (FR2, FR3, FR9, FR10 reporting)."""
 from __future__ import annotations
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
@@ -7,7 +7,14 @@ from sqlalchemy import or_
 
 from ..extensions import db
 from ..forms import ClubForm, ReportForm, SearchForm
-from ..models import Club, Event, EVENT_PUBLISHED, Report, ROLE_ADMIN, ROLE_ORGANIZER
+from ..models import (
+    Club,
+    Event,
+    EVENT_PUBLISHED,
+    Report,
+    ROLE_ADMIN,
+    ROLE_ORGANIZER,
+)
 from ..utils import role_required
 
 clubs_bp = Blueprint("clubs", __name__)
@@ -15,6 +22,7 @@ clubs_bp = Blueprint("clubs", __name__)
 
 @clubs_bp.route("/")
 def index():
+    """Browse clubs with keyword + category filter (FR2, FR9)."""
     form = SearchForm(request.args, meta={"csrf": False})
     page = max(int(request.args.get("page", 1) or 1), 1)
     q = (request.args.get("q") or "").strip()

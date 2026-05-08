@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Dashboard - UniHub{% endblock %}
+{% block title %}Dashboard - {{ app_name }}{% endblock %}
 {% block content %}
 <h2 class="mb-1">Welcome back, {{ current_user.full_name.split()[0] }}</h2>
 <p class="text-muted">Role: <span class="badge bg-secondary text-uppercase">{{ current_user.role }}</span></p>
@@ -8,7 +8,7 @@
 <section class="mb-4">
   <div class="d-flex justify-content-between align-items-center mb-2">
     <h4 class="mb-0">My clubs</h4>
-    <a href="{{ url_for('clubs.create') }}" class="btn btn-sm btn-primary">New club</a>
+    <a href="{{ url_for('clubs.create') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> New club</a>
   </div>
   <div class="row g-3">
     {% for c in my_clubs %}
@@ -22,7 +22,7 @@
 <section class="mb-4">
   <div class="d-flex justify-content-between align-items-center mb-2">
     <h4 class="mb-0">My events</h4>
-    <a href="{{ url_for('events.create') }}" class="btn btn-sm btn-primary">New event</a>
+    <a href="{{ url_for('events.create') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> New event</a>
   </div>
   {% if my_events %}
   <div class="table-responsive">

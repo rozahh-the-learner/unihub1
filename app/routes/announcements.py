@@ -1,4 +1,4 @@
-"""Announcements posted by club organizers."""
+"""Announcements (FR7) with notification fan-out (FR8) and reports (FR10)."""
 from __future__ import annotations
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
@@ -6,7 +6,15 @@ from flask_login import current_user, login_required
 
 from ..extensions import db
 from ..forms import AnnouncementForm, ReportForm
-from ..models import Announcement, Club, Event, Report, ROLE_ADMIN, ROLE_ORGANIZER
+from ..models import (
+    Announcement,
+    Club,
+    Event,
+    Registration,
+    Report,
+    ROLE_ADMIN,
+    ROLE_ORGANIZER,
+)
 from ..utils import notify_users, role_required
 
 announcements_bp = Blueprint("announcements", __name__)
@@ -50,7 +58,7 @@ def create(club_id: int):
         db.session.add(ann)
         db.session.commit()
 
-        # Notify everyone registered to any of the club's events.
+        # FR8: notify everyone registered to any of the club's events.
         recipients = {
             r.user_id
             for e in club.events.filter_by(is_removed=False)

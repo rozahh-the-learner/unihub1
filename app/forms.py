@@ -1,4 +1,4 @@
-"""WTForms used across blueprints."""
+"""WTForms used across blueprints. Keeps validation centralised (NFR6)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -43,6 +43,7 @@ class RegisterForm(FlaskForm):
 
     def validate_role(self, field):
         if field.data not in ROLES or field.data == "admin":
+            # Admins cannot self-register (NFR3 RBAC).
             raise ValidationError("Invalid role.")
 
 

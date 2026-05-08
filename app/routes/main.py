@@ -1,7 +1,7 @@
-"""Public landing, dashboard, and notifications."""
+"""Public landing, dashboard, notifications (FR8)."""
 from __future__ import annotations
 
-from flask import Blueprint, redirect, render_template, url_for
+from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ..extensions import db
@@ -87,6 +87,7 @@ def notifications():
         .limit(50)
         .all()
     )
+    # mark all as read on view (FR8)
     Notification.query.filter_by(user_id=current_user.id, is_read=False).update(
         {"is_read": True}
     )

@@ -1,4 +1,4 @@
-"""Event listing, detail, create, edit, registration."""
+"""Event CRUD, registration, participant lists, search (FR4-FR6, FR9, FR10)."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -18,6 +18,7 @@ from ..models import (
     Report,
     ROLE_ADMIN,
     ROLE_ORGANIZER,
+    ROLE_STUDENT,
 )
 from ..utils import notify_users, role_required
 
@@ -30,7 +31,7 @@ def index():
     page = max(int(request.args.get("page", 1) or 1), 1)
     q = (request.args.get("q") or "").strip()
     cat = (request.args.get("category") or "").strip()
-    when = (request.args.get("when") or "").strip()
+    when = (request.args.get("when") or "").strip()  # 'upcoming' | 'past' | ''
 
     query = Event.query.filter(Event.is_removed == False, Event.status == EVENT_PUBLISHED).join(Club)  # noqa: E712
     if q:
@@ -78,7 +79,7 @@ def detail(event_id: int):
 @events_bp.route("/new", methods=["GET", "POST"])
 @role_required(ROLE_ORGANIZER, ROLE_ADMIN)
 def create():
-    clubs = Club.query
+    clubs = Club.query.filter_by(is_removed=False)
     if current_user.role != ROLE_ADMIN:
         clubs = clubs.filter_by(owner_id=current_user.id)
     clubs = clubs.order_by(Club.name.asc()).all()
@@ -127,7 +128,7 @@ def edit(event_id: int):
         event.status = form.status.data
         db.session.commit()
 
-        # Notify registered students of event changes.
+        # FR8: notify registered students of event changes (status flips, edits).
         attendees = [r.user_id for r in event.registrations.filter_by(cancelled=False)]
         if attendees:
             if prev_status != event.status and event.status == EVENT_CANCELLED:
@@ -176,6 +177,7 @@ def cancel(event_id: int):
 @events_bp.route("/<int:event_id>/register", methods=["POST"])
 @login_required
 def register(event_id: int):
+    """Student RSVP (FR5)."""
     event = Event.query.get_or_404(event_id)
     if not event.is_open:
         flash("This event is not open for registration.", "warning")
@@ -213,6 +215,7 @@ def unregister(event_id: int):
 @events_bp.route("/<int:event_id>/participants")
 @login_required
 def participants(event_id: int):
+    """Organizer view of participant list (FR6)."""
     event = Event.query.get_or_404(event_id)
     if current_user.role != ROLE_ADMIN and event.club.owner_id != current_user.id:
         abort(403)

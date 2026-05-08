@@ -1,7 +1,8 @@
-"""Admin moderation panel: reports, user management, takedowns."""
+"""Admin moderation panel (FR10): reports, user management, takedowns."""
 from __future__ import annotations
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import login_required
 
 from ..extensions import db
 from ..models import (

@@ -1,4 +1,4 @@
-"""Authentication and registration."""
+"""Authentication, registration, profile management (FR1, NFR3)."""
 from __future__ import annotations
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for

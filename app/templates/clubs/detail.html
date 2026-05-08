@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% block title %}{{ club.name }} - UniHub{% endblock %}
+{% block title %}{{ club.name }} - {{ app_name }}{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-start mb-3">
   <div>
     <h2 class="mb-1">{{ club.name }} {% if club.is_removed %}<span class="badge bg-danger">removed</span>{% endif %}</h2>
-    <span class="badge bg-secondary">{{ club.category }}</span>
+    <span class="badge badge-category">{{ club.category }}</span>
     <span class="text-muted small ms-2">Owner: {{ club.owner.full_name }}</span>
   </div>
   <div>
     {% if current_user.is_authenticated %}
       {% if current_user.id == club.owner_id or current_user.role == 'admin' %}
-        <a href="{{ url_for('clubs.edit', club_id=club.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
-        <a href="{{ url_for('announcements.create', club_id=club.id) }}" class="btn btn-outline-secondary btn-sm">Announcement</a>
+        <a href="{{ url_for('clubs.edit', club_id=club.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+        <a href="{{ url_for('announcements.create', club_id=club.id) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-megaphone"></i> Announcement</a>
       {% else %}
-        <a href="{{ url_for('clubs.report', club_id=club.id) }}" class="btn btn-outline-warning btn-sm">Report</a>
+        <a href="{{ url_for('clubs.report', club_id=club.id) }}" class="btn btn-outline-warning btn-sm"><i class="bi bi-flag"></i> Report</a>
       {% endif %}
       {% if current_user.role == 'admin' %}
         <form method="post" action="{{ url_for('admin.content_remove', kind='club', item_id=club.id) }}" class="d-inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="btn btn-outline-danger btn-sm">Remove</button>
+          <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Remove</button>
         </form>
       {% endif %}
     {% endif %}

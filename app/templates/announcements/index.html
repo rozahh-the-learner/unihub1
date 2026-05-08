@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Announcements - UniHub{% endblock %}
+{% block title %}Announcements - {{ app_name }}{% endblock %}
 {% block content %}
 <h3 class="mb-3">Announcements</h3>
 <div class="list-group">
@@ -10,7 +10,7 @@
       <small class="text-muted">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
     </div>
     <p class="mb-1 text-muted">{{ a.body[:200] }}{% if a.body|length > 200 %}…{% endif %}</p>
-    <small>{{ a.club.name }}{% if a.event_id %} &middot; related event{% endif %}</small>
+    <small><i class="bi bi-people"></i> {{ a.club.name }}{% if a.event_id %} &middot; <i class="bi bi-calendar-event"></i> related event{% endif %}</small>
   </a>
   {% else %}
     <div class="empty-state">No announcements yet.</div>

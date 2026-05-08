@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ a.title }} - UniHub{% endblock %}
+{% block title %}{{ a.title }} - {{ app_name }}{% endblock %}
 {% block content %}
 <a href="{{ url_for('announcements.index') }}" class="btn btn-link mb-2">&larr; All announcements</a>
 <h2>{{ a.title }} {% if a.is_removed %}<span class="badge bg-danger">removed</span>{% endif %}</h2>
@@ -11,10 +11,10 @@
   {% if current_user.role == 'admin' %}
     <form method="post" action="{{ url_for('admin.content_remove', kind='announcement', item_id=a.id) }}" class="d-inline">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="btn btn-outline-danger btn-sm">Remove</button>
+      <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Remove</button>
     </form>
   {% elif current_user.id != a.club.owner_id %}
-    <a href="{{ url_for('announcements.report', ann_id=a.id) }}" class="btn btn-outline-warning btn-sm">Report</a>
+    <a href="{{ url_for('announcements.report', ann_id=a.id) }}" class="btn btn-outline-warning btn-sm"><i class="bi bi-flag"></i> Report</a>
   {% endif %}
 </div>
 {% endif %}

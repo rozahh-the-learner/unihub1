@@ -1,4 +1,8 @@
-"""SQLAlchemy models for UniHub."""
+"""SQLAlchemy models for UniHub.
+
+Schema is normalised so that growth from a pilot to hundreds of events does
+not require redesigning core relationships (NFR5 scalability).
+"""
 from __future__ import annotations
 
 from datetime import datetime
@@ -28,11 +32,13 @@ class User(UserMixin, db.Model):
     is_active_account = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    # Reverse relations
     clubs_owned = db.relationship("Club", backref="owner", lazy="dynamic")
     registrations = db.relationship("Registration", backref="user", lazy="dynamic")
     notifications = db.relationship("Notification", backref="user", lazy="dynamic")
 
     def set_password(self, raw: str) -> None:
+        # pbkdf2:sha256 via Werkzeug satisfies NFR3 password hashing.
         self.password_hash = generate_password_hash(raw, method="pbkdf2:sha256:260000")
 
     def check_password(self, raw: str) -> bool:
@@ -162,7 +168,7 @@ REPORT_DISMISSED = "dismissed"
 
 
 class Report(db.Model):
-    """User-submitted moderation report."""
+    """User-submitted moderation report (FR10)."""
 
     __tablename__ = "reports"
 
